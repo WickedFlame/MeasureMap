@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using MeasureMap.Diagnostics;
+using MeasureMap.IterationStack;
 using MeasureMap.Threading;
 
 namespace MeasureMap
@@ -47,6 +48,31 @@ namespace MeasureMap
     /// </summary>
     public static class ExecutionContextExtensions
     {
+        /// <summary>
+        /// Measure just this synchronous part of the current task. Separate sections add up,
+        /// and a nested section is included in its outer section only once.
+        /// </summary>
+        public static void Measure(this IExecutionContext context, Action action)
+        {
+            if (action == null) throw new ArgumentNullException(nameof(action));
+            using (new IterationTimer.Section(context))
+            {
+                action();
+            }
+        }
+
+        /// <summary>
+        /// Measure the synchronous operation and return its value for use outside the timed section.
+        /// </summary>
+        public static T Measure<T>(this IExecutionContext context, Func<T> operation)
+        {
+            if (operation == null) throw new ArgumentNullException(nameof(operation));
+            using (new IterationTimer.Section(context))
+            {
+                return operation();
+            }
+        }
+
         /// <summary>
         /// Gets a value stored in the SessionData of the context
         /// </summary>

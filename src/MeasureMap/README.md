@@ -26,6 +26,26 @@ Assert.IsTrue(result.AverageMilliseconds < 20);
 ```
 RunSession executes the profiler for the registered Task.
 
+### Measuring part of a task
+
+Use `ctx.Measure` to exclude preparation and checks from the iteration time. For example, the following task times sorting and returns the largest value to the profiler.
+
+```csharp
+var profile = ProfilerSession.StartSession()
+    .Task(ctx =>
+    {
+        var values = new[] { 5, 1, 9, 3 };
+        ctx.Measure(() => Array.Sort(values));
+        return values[values.Length - 1];
+    })
+    .SetIterations(20)
+    .RunSession();
+```
+
+You can also return a value from the measured section with `var item = ctx.Measure(() => queue.Dequeue());`. The callbacks run synchronously on the current worker. Avoid async lambdas because the profiler does not await them.
+
+Each iteration with no calls to `Measure` keeps the default whole-task timing. Separate sections add up, and nested sections count once. Only the iteration ticks and metrics derived from them change. Session elapsed time, duration limits and memory sampling still cover the complete work.
+
 ## Benchmarking
 Benchmarks are basically just multiple Profiler-Sessions that are run in one Session.  
 The Benchmarks are registered to and executed by the BenchmarkRunner.

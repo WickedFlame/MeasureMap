@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Linq;
 
@@ -26,7 +26,8 @@ namespace MeasureMap.UnitTest.Attributes
             Results.All(r => r.OnStartCalled && r.OnEndCalled && r.BenchmarkCalls == 10).Should().BeTrue();
         }
 
-        internal static List<BenchmarkTestResult> Results { get; private set; } = [];
+        // SingleThreaded governs NUnit, but both benchmark workers call Teardown.
+        internal static ConcurrentBag<BenchmarkTestResult> Results { get; private set; } = [];
     }
 
     [RunWarmup(false)]

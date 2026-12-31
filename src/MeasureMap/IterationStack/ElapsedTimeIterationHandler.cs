@@ -1,6 +1,4 @@
-﻿using System.Diagnostics;
-
-namespace MeasureMap.IterationStack
+﻿namespace MeasureMap.IterationStack
 {
     /// <summary>
     /// Taskhandler that measures the elapsed time for each profiling task execution
@@ -14,15 +12,12 @@ namespace MeasureMap.IterationStack
         /// <returns>The resulting collection of the executions</returns>
         public override IIterationResult Run(IExecutionContext context)
         {
-            var sw = Stopwatch.StartNew();
-
-            var result = base.Run(context);
-
-            sw.Stop();
-
-            result.Ticks = sw.ElapsedTicks;
-
-            return result;
+            using (var timer = new IterationTimer(context))
+            {
+                var result = base.Run(context);
+                result.Ticks = timer.ElapsedTicks;
+                return result;
+            }
         }
     }
 }
